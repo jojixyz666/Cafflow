@@ -49,8 +49,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('New Transaction'), findsOneWidget);
-    expect(find.text('Current Cart'), findsOneWidget);
-    expect(find.text('Checkout'), findsOneWidget);
+    expect(find.text('Current Cart'), findsNothing);
+    expect(find.text('Checkout'), findsNothing);
   });
 
   testWidgets('Dashboard inventory tab opens inventory page', (

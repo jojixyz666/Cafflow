@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../models/inventory_data.dart';
+import '../widgets/app_top_bar.dart';
 import '../widgets/dashboard_bottom_nav.dart';
+import '../widgets/tab_navigation.dart';
 import 'dashboard_page.dart';
 import 'reports_page.dart';
 import 'sales_page.dart';
@@ -43,30 +45,22 @@ class _InventoryPageState extends State<InventoryPage> {
 
   void _handleTabSelect(DashboardTab tab) {
     if (tab == DashboardTab.home) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const DashboardPage()),
-      );
+      pushReplacementNoAnimation(context, const DashboardPage());
       return;
     }
 
     if (tab == DashboardTab.sales) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const SalesPage()),
-      );
+      pushReplacementNoAnimation(context, const SalesPage());
       return;
     }
 
     if (tab == DashboardTab.settings) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
-      );
+      pushReplacementNoAnimation(context, const SettingsPage());
       return;
     }
 
     if (tab == DashboardTab.reports) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const ReportsPage()),
-      );
+      pushReplacementNoAnimation(context, const ReportsPage());
       return;
     }
 
@@ -142,9 +136,10 @@ class _InventoryPageState extends State<InventoryPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _InventoryColors.surface,
+      resizeToAvoidBottomInset: false,
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 74),
+        padding: const EdgeInsets.only(bottom: 16),
         child: FloatingActionButton(
           onPressed: () {},
           backgroundColor: _InventoryColors.primary,
@@ -163,41 +158,37 @@ class _InventoryPageState extends State<InventoryPage> {
         bottom: false,
         child: Column(
           children: [
-            Container(
-              height: 64,
-              color: _InventoryColors.surface,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  const Icon(Icons.menu, color: _InventoryColors.primary),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Inventory',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 19,
-                        color: _InventoryColors.primary,
-                      ),
-                    ),
-                  ),
-                  Icon(
-                    Icons.search,
-                    color: _InventoryColors.onSurface.withValues(alpha: 0.6),
-                  ),
-                  const SizedBox(width: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: SizedBox(
-                      width: 32,
-                      height: 32,
-                      child: _imageThumb(
-                        'https://lh3.googleusercontent.com/aida-public/AB6AXuA3gxGrr7qkZU_m5Mhrg1dxZtoZCBn18XYbMchkpTpYuxvOcJMXLMBgyYpK04x2W4r6XoEAKpEu_aHCQCm4SrcQIxyewANcT2oFWsuUJp54empjX5NTMo6WlrDKeEBT79ujhx9GxqLRsRXeG0EPT4bXCGz4ATQkLxRWlcRZDslqvturC54iFHT7hwgxtuL8vmZAN9Q0Ej1om8gN44OsZuu0y0QnWljJeG1gT4fnFdfXC0UnAumLiJxHf8Mh-4yzeRSiQnWtp0i36GcR',
-                      ),
-                    ),
-                  ),
-                ],
+            AppTopBar(
+              title: 'Inventory',
+              backgroundColor: _InventoryColors.surface,
+              horizontalPadding: 20,
+              titleStyle: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.w700,
+                fontSize: 19,
+                color: _InventoryColors.primary,
               ),
+              leading: const Icon(
+                Icons.menu,
+                color: _InventoryColors.primary,
+                size: 24,
+              ),
+              trailing: [
+                Icon(
+                  Icons.search,
+                  color: _InventoryColors.onSurface.withValues(alpha: 0.6),
+                  size: 24,
+                ),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: SizedBox(
+                    width: 32,
+                    height: 32,
+                    child: _imageThumb(
+                      'https://lh3.googleusercontent.com/aida-public/AB6AXuA3gxGrr7qkZU_m5Mhrg1dxZtoZCBn18XYbMchkpTpYuxvOcJMXLMBgyYpK04x2W4r6XoEAKpEu_aHCQCm4SrcQIxyewANcT2oFWsuUJp54empjX5NTMo6WlrDKeEBT79ujhx9GxqLRsRXeG0EPT4bXCGz4ATQkLxRWlcRZDslqvturC54iFHT7hwgxtuL8vmZAN9Q0Ej1om8gN44OsZuu0y0QnWljJeG1gT4fnFdfXC0UnAumLiJxHf8Mh-4yzeRSiQnWtp0i36GcR',
+                    ),
+                  ),
+                ),
+              ],
             ),
             Expanded(
               child: SingleChildScrollView(

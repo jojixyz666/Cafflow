@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../models/sales_data.dart';
+import '../widgets/app_top_bar.dart';
 import '../widgets/dashboard_bottom_nav.dart';
+import '../widgets/tab_navigation.dart';
+import 'checkout_page.dart';
 import 'dashboard_page.dart';
 import 'inventory_page.dart';
 import 'reports_page.dart';
@@ -29,7 +32,7 @@ class _SalesPageState extends State<SalesPage> {
   void initState() {
     super.initState();
     _productById = {for (final product in _data.products) product.id: product};
-    _cart = List<CartLine>.from(_data.initialCart);
+    _cart = <CartLine>[];
   }
 
   @override
@@ -113,32 +116,45 @@ class _SalesPageState extends State<SalesPage> {
     _changeQuantity(product.id, 1);
   }
 
+  Future<void> _openCheckout() async {
+    if (_cart.isEmpty) {
+      return;
+    }
+
+    final bool? transactionCompleted = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => CheckoutPage(
+          cart: List<CartLine>.from(_cart),
+          productById: Map<String, ProductItem>.from(_productById),
+        ),
+      ),
+    );
+
+    if (transactionCompleted == true && mounted) {
+      setState(() {
+        _cart = <CartLine>[];
+      });
+    }
+  }
+
   void _handleTabSelect(DashboardTab tab) {
     if (tab == DashboardTab.home) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const DashboardPage()),
-      );
+      pushReplacementNoAnimation(context, const DashboardPage());
       return;
     }
 
     if (tab == DashboardTab.inventory) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const InventoryPage()),
-      );
+      pushReplacementNoAnimation(context, const InventoryPage());
       return;
     }
 
     if (tab == DashboardTab.settings) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
-      );
+      pushReplacementNoAnimation(context, const SettingsPage());
       return;
     }
 
     if (tab == DashboardTab.reports) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const ReportsPage()),
-      );
+      pushReplacementNoAnimation(context, const ReportsPage());
       return;
     }
 
@@ -188,6 +204,7 @@ class _SalesPageState extends State<SalesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final bool hasCartItems = _cart.isNotEmpty;
     final double panelHeight = (MediaQuery.sizeOf(context).height * 0.44).clamp(
       310.0,
       420.0,
@@ -195,6 +212,7 @@ class _SalesPageState extends State<SalesPage> {
 
     return Scaffold(
       backgroundColor: _SalesColors.surface,
+      resizeToAvoidBottomInset: false,
       bottomNavigationBar: DashboardBottomNav(
         selectedTab: _selectedTab,
         onTabSelected: _handleTabSelect,
@@ -205,43 +223,36 @@ class _SalesPageState extends State<SalesPage> {
           children: [
             Column(
               children: [
-                Container(
-                  height: 64,
-                  color: _SalesColors.surface,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        onPressed: () {},
-                        icon: const Icon(
-                          Icons.menu,
-                          color: _SalesColors.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          'New Transaction',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w700,
-                            color: _SalesColors.primary,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () {},
-                        icon: Icon(
-                          Icons.search,
-                          color: _SalesColors.onSurface.withValues(alpha: 0.6),
-                        ),
-                      ),
-                    ],
+                AppTopBar(
+                  title: 'New Transaction',
+                  backgroundColor: _SalesColors.surface,
+                  horizontalPadding: 20,
+                  titleStyle: GoogleFonts.plusJakartaSans(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                    color: _SalesColors.primary,
                   ),
+                  leading: const Icon(
+                    Icons.menu,
+                    color: _SalesColors.primary,
+                    size: 24,
+                  ),
+                  trailing: [
+                    Icon(
+                      Icons.search,
+                      color: _SalesColors.onSurface.withValues(alpha: 0.6),
+                      size: 24,
+                    ),
+                  ],
                 ),
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(16, 16, 16, panelHeight + 24),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      16,
+                      16,
+                      hasCartItems ? panelHeight + 24 : 120,
+                    ),
                     child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 980),
@@ -508,94 +519,79 @@ class _SalesPageState extends State<SalesPage> {
                 ),
               ],
             ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 8,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 980),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Container(
-                      height: panelHeight,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.86),
-                        borderRadius: BorderRadius.circular(40),
-                        border: Border.all(
-                          color: _SalesColors.primary.withValues(alpha: 0.1),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: _SalesColors.onSurface.withValues(
-                              alpha: 0.06,
-                            ),
-                            blurRadius: 32,
-                            offset: const Offset(0, -12),
+            if (hasCartItems)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 8,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 980),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Container(
+                        height: panelHeight,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.86),
+                          borderRadius: BorderRadius.circular(40),
+                          border: Border.all(
+                            color: _SalesColors.primary.withValues(alpha: 0.1),
                           ),
-                        ],
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(40),
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: SingleChildScrollView(
-                                padding: const EdgeInsets.all(20),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Text(
-                                          'Current Cart',
-                                          style: GoogleFonts.plusJakartaSans(
-                                            fontSize: 24,
-                                            fontWeight: FontWeight.w800,
+                          boxShadow: [
+                            BoxShadow(
+                              color: _SalesColors.onSurface.withValues(
+                                alpha: 0.06,
+                              ),
+                              blurRadius: 32,
+                              offset: const Offset(0, -12),
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(40),
+                          child: Column(
+                            children: [
+                              Expanded(
+                                child: SingleChildScrollView(
+                                  padding: const EdgeInsets.all(20),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Text(
+                                            'Current Cart',
+                                            style:
+                                                GoogleFonts.plusJakartaSans(
+                                                  fontSize: 24,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
                                           ),
-                                        ),
-                                        const Spacer(),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 5,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: _SalesColors.primary
-                                                .withValues(alpha: 0.1),
-                                            borderRadius: BorderRadius.circular(
-                                              999,
+                                          const Spacer(),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 5,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: _SalesColors.primary
+                                                  .withValues(alpha: 0.1),
+                                              borderRadius:
+                                                  BorderRadius.circular(999),
+                                            ),
+                                            child: Text(
+                                              '$_cartItemCount Items',
+                                              style: GoogleFonts.manrope(
+                                                fontSize: 12,
+                                                color: _SalesColors.primary,
+                                                fontWeight: FontWeight.w700,
+                                              ),
                                             ),
                                           ),
-                                          child: Text(
-                                            '$_cartItemCount Items',
-                                            style: GoogleFonts.manrope(
-                                              fontSize: 12,
-                                              color: _SalesColors.primary,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 16),
-                                    if (_cart.isEmpty)
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 20,
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            'Cart is empty. Tap a product to add.',
-                                            style: GoogleFonts.manrope(
-                                              color:
-                                                  _SalesColors.onSurfaceVariant,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ),
-                                      )
-                                    else
+                                        ],
+                                      ),
+                                      const SizedBox(height: 16),
                                       ..._cart.map((line) {
                                         final ProductItem? product =
                                             _productById[line.productId];
@@ -654,9 +650,7 @@ class _SalesPageState extends State<SalesPage> {
                                                       ),
                                                       const SizedBox(height: 2),
                                                       Text(
-                                                        _formatRupiah(
-                                                          lineTotal,
-                                                        ),
+                                                        _formatRupiah(lineTotal),
                                                         style:
                                                             GoogleFonts.manrope(
                                                               fontSize: 12,
@@ -736,118 +730,126 @@ class _SalesPageState extends State<SalesPage> {
                                           ),
                                         );
                                       }),
-                                    const SizedBox(height: 10),
-                                    Container(
-                                      decoration: BoxDecoration(
-                                        border: Border(
-                                          top: BorderSide(
-                                            color: _SalesColors.outlineVariant
-                                                .withValues(alpha: 0.15),
+                                      const SizedBox(height: 10),
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          border: Border(
+                                            top: BorderSide(
+                                              color: _SalesColors.outlineVariant
+                                                  .withValues(alpha: 0.15),
+                                            ),
                                           ),
                                         ),
+                                        padding: const EdgeInsets.only(
+                                          top: 12,
+                                        ),
+                                        child: Column(
+                                          children: [
+                                            _SummaryRow(
+                                              label: 'Subtotal',
+                                              value: _formatRupiah(_subtotal),
+                                            ),
+                                            const SizedBox(height: 6),
+                                            _SummaryRow(
+                                              label: 'Tax (11%)',
+                                              value: _formatRupiah(_tax),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                      padding: const EdgeInsets.only(top: 12),
-                                      child: Column(
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  0,
+                                  20,
+                                  20,
+                                ),
+                                child: SizedBox(
+                                  height: 62,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(20),
+                                      gradient: const LinearGradient(
+                                        colors: [
+                                          _SalesColors.primary,
+                                          _SalesColors.primaryContainer,
+                                        ],
+                                      ),
+                                    ),
+                                    child: TextButton(
+                                      onPressed: _openCheckout,
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: _SalesColors.onPrimary,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(20),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 18,
+                                        ),
+                                      ),
+                                      child: Row(
                                         children: [
-                                          _SummaryRow(
-                                            label: 'Subtotal',
-                                            value: _formatRupiah(_subtotal),
+                                          Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                'Total Payment',
+                                                style: GoogleFonts.manrope(
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.w800,
+                                                  letterSpacing: 1.0,
+                                                  color: Colors.white
+                                                      .withValues(alpha: 0.8),
+                                                ),
+                                              ),
+                                              Text(
+                                                _formatRupiah(_total),
+                                                style: GoogleFonts
+                                                    .plusJakartaSans(
+                                                      fontSize: 20,
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                      color: Colors.white,
+                                                    ),
+                                              ),
+                                            ],
                                           ),
-                                          const SizedBox(height: 6),
-                                          _SummaryRow(
-                                            label: 'Tax (11%)',
-                                            value: _formatRupiah(_tax),
+                                          const Spacer(),
+                                          Text(
+                                            'Checkout',
+                                            style: GoogleFonts.manrope(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          const Icon(
+                                            Icons.arrow_forward_ios,
+                                            size: 16,
+                                            color: Colors.white,
                                           ),
                                         ],
                                       ),
                                     ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                              child: SizedBox(
-                                height: 62,
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    gradient: const LinearGradient(
-                                      colors: [
-                                        _SalesColors.primary,
-                                        _SalesColors.primaryContainer,
-                                      ],
-                                    ),
-                                  ),
-                                  child: TextButton(
-                                    onPressed: () {},
-                                    style: TextButton.styleFrom(
-                                      foregroundColor: _SalesColors.onPrimary,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(20),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 18,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              'Total Payment',
-                                              style: GoogleFonts.manrope(
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w800,
-                                                letterSpacing: 1.0,
-                                                color: Colors.white.withValues(
-                                                  alpha: 0.8,
-                                                ),
-                                              ),
-                                            ),
-                                            Text(
-                                              _formatRupiah(_total),
-                                              style:
-                                                  GoogleFonts.plusJakartaSans(
-                                                    fontSize: 20,
-                                                    fontWeight: FontWeight.w800,
-                                                    color: Colors.white,
-                                                  ),
-                                            ),
-                                          ],
-                                        ),
-                                        const Spacer(),
-                                        Text(
-                                          'Checkout',
-                                          style: GoogleFonts.manrope(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        const Icon(
-                                          Icons.arrow_forward_ios,
-                                          size: 16,
-                                          color: Colors.white,
-                                        ),
-                                      ],
-                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),

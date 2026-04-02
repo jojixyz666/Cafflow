@@ -53,6 +53,40 @@ The app currently includes end-to-end UI flows for:
 - Inventory
 - Reports
 - Settings
+- Checkout
+
+## 🚀 Update Terbaru
+
+Perubahan terbaru yang sudah diimplementasikan:
+- Menambahkan halaman Checkout lengkap dengan ringkasan pesanan, pilihan metode pembayaran, input amount received, dan CTA Complete Transaction.
+- Menambahkan perhitungan PPN 11% di checkout (Subtotal, PPN, Total).
+- Menambahkan kalkulasi kembalian (Change) berbasis total setelah PPN.
+- Menghubungkan tombol Checkout di Sales ke halaman Checkout dengan data cart aktif.
+- Setelah transaksi selesai, cart di Sales otomatis dikosongkan.
+
+File utama yang ditambahkan/diubah:
+- lib/pages/checkout_page.dart
+- lib/pages/sales_page.dart
+
+## ⚡ Optimisasi yang Dilakukan
+
+Optimisasi UX/UI dan konsistensi layout:
+- Navbar dibuat lebih konsisten antar halaman (layout bawah stabil saat perpindahan page).
+- Transisi antar page dibuat lebih halus (smooth fade + subtle scale), tidak kaku.
+- Top bar diseragamkan lewat komponen reusable agar tinggi, padding, dan alignment konsisten.
+- Cart panel di Sales dioptimalkan:
+	- Default cart kosong saat pertama membuka Sales.
+	- Cart hanya tampil ketika ada produk yang dipilih.
+
+File optimisasi terkait:
+- lib/widgets/dashboard_bottom_nav.dart
+- lib/widgets/tab_navigation.dart
+- lib/widgets/app_top_bar.dart
+- lib/pages/dashboard_page.dart
+- lib/pages/sales_page.dart
+- lib/pages/inventory_page.dart
+- lib/pages/reports_page.dart
+- lib/pages/settings_page.dart
 
 ## 🔐 Demo Login (Temporary)
 
@@ -80,6 +114,7 @@ lib/
 	- login_credentials.dart
 	- sales_data.dart
 - pages/
+	- checkout_page.dart
 	- login_page.dart
 	- dashboard_page.dart
 	- sales_page.dart
@@ -87,7 +122,9 @@ lib/
 	- reports_page.dart
 	- settings_page.dart
 - widgets/
+	- app_top_bar.dart
 	- dashboard_bottom_nav.dart
+	- tab_navigation.dart
 	- login_background_blobs.dart
 
 ## ▶️ Run Locally
@@ -112,7 +149,11 @@ Optional checks:
 - [x] Inventory page UI implemented (search + categories + stock states)
 - [x] Reports page UI implemented (summary cards + category performance)
 - [x] Settings page UI implemented
+- [x] Checkout page implemented (order summary + payment method + amount received)
+- [x] PPN 11% implemented on checkout total
 - [x] Bottom navigation integrated across all major pages
+- [x] Top bar unified across major pages
+- [x] Smooth page transitions implemented
 - [x] Navigation flows tested with widget tests
 - [x] Analyzer clean and tests passing
 
@@ -125,7 +166,7 @@ Optional checks:
 - [ ] Receipt customization logic
 - [ ] Notification settings logic
 - [ ] Logout flow with real session invalidation
-- [ ] Checkout and payment flow (real process)
+- [ ] Checkout and payment flow (gateway/invoice real process)
 - [ ] Reports based on live transaction data
 - [ ] Unit tests for models and business logic
 

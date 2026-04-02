@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../models/dashboard_data.dart';
+import '../widgets/app_top_bar.dart';
 import '../widgets/dashboard_bottom_nav.dart';
+import '../widgets/tab_navigation.dart';
 import 'inventory_page.dart';
 import 'reports_page.dart';
 import 'settings_page.dart';
@@ -20,15 +22,11 @@ class _DashboardPageState extends State<DashboardPage> {
   DashboardTab _selectedTab = DashboardTab.home;
 
   void _openSalesPage() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const SalesPage()),
-    );
+    pushReplacementNoAnimation(context, const SalesPage());
   }
 
   void _openInventoryPage() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const InventoryPage()),
-    );
+    pushReplacementNoAnimation(context, const InventoryPage());
   }
 
   void _handleTabSelected(DashboardTab tab) {
@@ -43,16 +41,12 @@ class _DashboardPageState extends State<DashboardPage> {
     }
 
     if (tab == DashboardTab.settings) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
-      );
+      pushReplacementNoAnimation(context, const SettingsPage());
       return;
     }
 
     if (tab == DashboardTab.reports) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const ReportsPage()),
-      );
+      pushReplacementNoAnimation(context, const ReportsPage());
       return;
     }
 
@@ -107,9 +101,10 @@ class _DashboardPageState extends State<DashboardPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _DashboardColors.background,
+      resizeToAvoidBottomInset: false,
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 76),
+        padding: const EdgeInsets.only(bottom: 16),
         child: SizedBox(
           width: 56,
           height: 56,
@@ -150,52 +145,45 @@ class _DashboardPageState extends State<DashboardPage> {
         bottom: false,
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.menu,
-                    color: _DashboardColors.primary,
-                    size: 26,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'The Fluid Merchant',
-                      style: GoogleFonts.plusJakartaSans(
-                        color: _DashboardColors.primary,
-                        fontSize: 19,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ),
-                  Icon(
-                    Icons.search,
-                    color: _DashboardColors.onSurface.withValues(alpha: 0.6),
-                    size: 24,
-                  ),
-                  const SizedBox(width: 14),
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: _DashboardColors.primaryContainer.withValues(
-                          alpha: 0.2,
-                        ),
-                        width: 2,
-                      ),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(17),
-                      child: _buildImageThumb(_data.profileImageUrl),
-                    ),
-                  ),
-                ],
+            AppTopBar(
+              title: 'The Fluid Merchant',
+              backgroundColor: _DashboardColors.background,
+              horizontalPadding: 24,
+              titleStyle: GoogleFonts.plusJakartaSans(
+                color: _DashboardColors.primary,
+                fontSize: 19,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
               ),
+              leading: const Icon(
+                Icons.menu,
+                color: _DashboardColors.primary,
+                size: 24,
+              ),
+              trailing: [
+                Icon(
+                  Icons.search,
+                  color: _DashboardColors.onSurface.withValues(alpha: 0.6),
+                  size: 24,
+                ),
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: _DashboardColors.primaryContainer.withValues(
+                        alpha: 0.2,
+                      ),
+                      width: 2,
+                    ),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(17),
+                    child: _buildImageThumb(_data.profileImageUrl),
+                  ),
+                ),
+              ],
             ),
             Expanded(
               child: SingleChildScrollView(

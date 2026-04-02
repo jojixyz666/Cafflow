@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../widgets/app_top_bar.dart';
 import '../widgets/dashboard_bottom_nav.dart';
+import '../widgets/tab_navigation.dart';
 import 'dashboard_page.dart';
 import 'inventory_page.dart';
 import 'reports_page.dart';
@@ -20,30 +22,22 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _handleTabSelect(DashboardTab tab) {
     if (tab == DashboardTab.home) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const DashboardPage()),
-      );
+      pushReplacementNoAnimation(context, const DashboardPage());
       return;
     }
 
     if (tab == DashboardTab.sales) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const SalesPage()),
-      );
+      pushReplacementNoAnimation(context, const SalesPage());
       return;
     }
 
     if (tab == DashboardTab.inventory) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const InventoryPage()),
-      );
+      pushReplacementNoAnimation(context, const InventoryPage());
       return;
     }
 
     if (tab == DashboardTab.reports) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const ReportsPage()),
-      );
+      pushReplacementNoAnimation(context, const ReportsPage());
       return;
     }
 
@@ -143,52 +137,44 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _SettingsColors.surface,
+      resizeToAvoidBottomInset: false,
       bottomNavigationBar: DashboardBottomNav(
         selectedTab: _selectedTab,
         onTabSelected: _handleTabSelect,
       ),
       body: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    height: 64,
-                    child: Row(
+        child: Column(
+          children: [
+            AppTopBar(
+              title: 'Settings',
+              backgroundColor: _SettingsColors.surface,
+              horizontalPadding: 20,
+              titleStyle: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.w700,
+                fontSize: 19,
+                color: _SettingsColors.onSurface,
+              ),
+              leading: GestureDetector(
+                onTap: () {
+                  pushReplacementNoAnimation(context, const DashboardPage());
+                },
+                child: const Icon(
+                  Icons.arrow_back,
+                  color: _SettingsColors.primary,
+                  size: 24,
+                ),
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 460),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        IconButton(
-                          onPressed: () {
-                            Navigator.of(context).pushReplacement(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const DashboardPage(),
-                              ),
-                            );
-                          },
-                          icon: const Icon(
-                            Icons.arrow_back,
-                            color: _SettingsColors.primary,
-                          ),
-                        ),
-                        Expanded(
-                          child: Text(
-                            'Settings',
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 19,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 48),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -462,10 +448,13 @@ class _SettingsPageState extends State<SettingsPage> {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                ],
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
