@@ -1,30 +1,117 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cafflow/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Login screen renders expected content', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CafflowApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Warung Joice'), findsOneWidget);
+    expect(find.text('Email or Phone Number'), findsOneWidget);
+    expect(find.text('Login'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('Valid login navigates to dashboard', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CafflowApp());
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'merchant@business.com',
+    );
+    await tester.enterText(find.byType(TextFormField).last, 'mypassword123');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('The Fluid Merchant'), findsOneWidget);
+    expect(find.text('Warung Kopi Senja'), findsOneWidget);
+    expect(find.text('Quick Actions'), findsOneWidget);
+  });
+
+  testWidgets('Dashboard sales tab opens sales page', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CafflowApp());
+
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'merchant@business.com',
+    );
+    await tester.enterText(find.byType(TextFormField).last, 'mypassword123');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sales').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('New Transaction'), findsOneWidget);
+    expect(find.text('Current Cart'), findsOneWidget);
+    expect(find.text('Checkout'), findsOneWidget);
+  });
+
+  testWidgets('Dashboard inventory tab opens inventory page', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CafflowApp());
+
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'merchant@business.com',
+    );
+    await tester.enterText(find.byType(TextFormField).last, 'mypassword123');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Inventory').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Product List'), findsOneWidget);
+    expect(find.text('Arabica Dark Roast'), findsOneWidget);
+  });
+
+  testWidgets('Dashboard settings tab opens settings page', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CafflowApp());
+
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'merchant@business.com',
+    );
+    await tester.enterText(find.byType(TextFormField).last, 'mypassword123');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Settings').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Adi Santoso'), findsOneWidget);
+    expect(find.text('APP PREFERENCES'), findsOneWidget);
+    expect(find.text('Log Out'), findsOneWidget);
+  });
+
+  testWidgets('Dashboard reports tab opens reports page', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CafflowApp());
+
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'merchant@business.com',
+    );
+    await tester.enterText(find.byType(TextFormField).last, 'mypassword123');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.analytics).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('NET REVENUE'), findsOneWidget);
+    expect(find.text('Category Performance'), findsOneWidget);
+    expect(find.text('Top Products'), findsOneWidget);
   });
 }
